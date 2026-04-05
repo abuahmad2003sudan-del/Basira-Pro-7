@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID from Firebase Auth." },
+        "displayName": { "type": "string", "description": "User's display name." },
+        "email": { "type": "string", "description": "User's email address." },
+        "photoURL": { "type": "string", "description": "URL to the user's profile photo." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the user account was first created." },
+        "lastLogin": { "type": "string", "format": "date-time", "description": "When the user last logged in." },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "theme": { "type": "string", "enum": ["light", "dark"], "description": "User's preferred theme." },
+            "lang": { "type": "string", "enum": ["ar", "en"], "description": "User's preferred language." },
+            "voice": { "type": "string", "description": "User's preferred voice." }
+          }
+        },
+        "usage": {
+          "type": "object",
+          "properties": {
+            "count": { "type": "integer", "description": "Number of audits performed in the current week." },
+            "lastResetAt": { "type": "string", "format": "date-time", "description": "When the usage counter was last reset." }
+          }
+        },
+        "subscription": {
+          "type": "object",
+          "properties": {
+            "plan": { "type": "string", "enum": ["free", "monthly", "yearly"], "description": "User's current subscription plan." },
+            "expiresAt": { "type": "string", "format": "date-time", "description": "When the current subscription expires." }
+          }
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A chat session between the user and the AI.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique conversation ID." },
+        "userId": { "type": "string", "description": "ID of the user who owns this conversation." },
+        "title": { "type": "string", "description": "Title of the conversation (e.g., summary of the first message)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the conversation was started." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "When the last message was sent." }
+      },
+      "required": ["userId", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single message in a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique message ID." },
+        "conversationId": { "type": "string", "description": "ID of the conversation this message belongs to." },
+        "role": { "type": "string", "enum": ["user", "model"], "description": "Who sent the message." },
+        "content": { "type": "string", "description": "The text content of the message." },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mimeType": { "type": "string" },
+              "data": { "type": "string", "description": "Base64 encoded data (for small images) or URL." }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the message was sent." }
+      },
+      "required": ["conversationId", "role", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Private user profile data."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "User's chat conversations."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages within a specific conversation."
+    }
+  }
+}

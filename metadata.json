@@ -1,0 +1,5 @@
+{
+  "name": "Basira AI - بصيرة الذكاء الاصطناعي",
+  "description": "المدقق القانوني الذكي والملكي لتحليل الوثائق والعقود بدقة متناهية.",
+  "requestFramePermissions": ["microphone"]
+}
